@@ -1,16 +1,17 @@
 package com.freenote.app.server.core.legacy;
 
-import com.freenote.app.server.exceptions.WebSocketException;
-import com.freenote.app.server.handshaker.AcceptHandshakeHandler;
 import com.freenote.app.server.core.connection.PerClientConnectionHandler;
 import com.freenote.app.server.core.event.ConnectionEvent;
 import com.freenote.app.server.endpoints.EndpointResolver;
-import com.freenote.app.server.model.connection.WebSocketConnection;
-import com.freenote.app.server.handshaker.http.HttpUgrade;
-import com.freenote.app.server.model.ws.NetworkResponseData;
-import com.freenote.app.server.model.ws.NetworkRequestData;
-import com.freenote.app.server.parser.HttpParser;
 import com.freenote.app.server.endpoints.URIEndpointHandler;
+import com.freenote.app.server.exceptions.WebSocketException;
+import com.freenote.app.server.handshaker.AcceptHandshakeHandler;
+import com.freenote.app.server.handshaker.http.HttpUgrade;
+import com.freenote.app.server.model.connection.WebSocketConnection;
+import com.freenote.app.server.model.ws.BlockingNetworkRequestData;
+import com.freenote.app.server.model.ws.NetworkRequestData;
+import com.freenote.app.server.model.ws.NetworkResponseData;
+import com.freenote.app.server.parser.HttpParser;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import otel.metrics.MetricUtils;
@@ -52,7 +53,7 @@ public class ThreadPerConnectionHandler implements PerClientConnectionHandler {
     }
 
     private HttpUgrade.HttpUpgradeRequest doHandShakeAndRouting(NetworkRequestData networkRequestData) throws IOException {
-        var upgradeRequest = httpParser.parse(networkRequestData.read());
+        var upgradeRequest = httpParser.parse(((BlockingNetworkRequestData) networkRequestData).getInputStream());
         performHandshake(networkRequestData, upgradeRequest);
         MetricUtils.incrementAcceptedHandshakeCount(1);
         return upgradeRequest;

@@ -22,6 +22,7 @@ public class BlockingNetworkRequestData implements NetworkRequestData {
      * SocketException("Socket input is already shutdown") chứ không trả stream,
      * nên gọi lại nó trong vòng lặp là nguồn của log storm.
      */
+    @Getter
     private final InputStream inputStream;
     @Getter
     private volatile boolean readClosed;

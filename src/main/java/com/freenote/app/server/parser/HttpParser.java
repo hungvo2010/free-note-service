@@ -20,10 +20,7 @@ public interface HttpParser {
         public HttpUgrade.HttpUpgradeRequest parse(InputStream inputStream) {
             try {
                 var reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                var endpointHeaders = parseRequestEndpoint(reader);
                 var paramHeaders = parseHeaders(reader);
-                paramHeaders.putAll(endpointHeaders);
-
                 return setHeadersToRequest(paramHeaders);
             } catch (Exception e) {
                 log.error("Failed to parse WebSocket upgrade request", e);
@@ -42,22 +39,17 @@ public interface HttpParser {
             }
         }
 
-        private Map<String, String> parseRequestEndpoint(BufferedReader reader) throws IOException {
-            // First line: GET /path HTTP/1.1
+        private Map<String, String> parseHeaders(BufferedReader reader) throws IOException {
+            var headers = new HashMap<String, String>();
+            String line;
             var requestLine = reader.readLine();
             if (requestLine == null) throw new IOException("Empty request");
             var requestEndpoint = requestLine.split(" ");
 
-            return Map.of(
-                    "method", requestEndpoint[0],
-                    "uri", requestEndpoint[1],
-                    "version", requestEndpoint[2]
-            );
-        }
+            headers.put("method", requestEndpoint[0]);
+            headers.put("uri", requestEndpoint[1]);
+            headers.put("version", requestEndpoint[2]);
 
-        private Map<String, String> parseHeaders(BufferedReader reader) throws IOException {
-            var headers = new HashMap<String, String>();
-            String line;
             while ((line = reader.readLine()) != null && !line.isEmpty()) {
                 log.info("Header: {}", line);
                 int colonIndex = line.indexOf(":");

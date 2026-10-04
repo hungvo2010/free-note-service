@@ -40,19 +40,7 @@ if [ -n "${TARGET:-}" ]; then
   echo "Testing already-running server at $TARGET"
 else
   HOST="127.0.0.1"
-
-  if [ -n "${JAVA_BIN:-}" ]; then
-    JAVA="$JAVA_BIN"
-  elif JAVA_HOME_21="$(/usr/libexec/java_home -v 21 2>/dev/null)"; then
-    JAVA="$JAVA_HOME_21/bin/java"
-  else
-    JAVA="java"
-  fi
-
-  if [ ! -f "$JAR" ]; then
-    echo "==> Building shadowJar..."
-    (cd "$ROOT" && ./gradlew :free-draw:shadowJar -q) || exit 1
-  fi
+  PORT="8189"
 
   cat > "$CONF/application.properties" <<EOF
 freenote.profiles.active=default
